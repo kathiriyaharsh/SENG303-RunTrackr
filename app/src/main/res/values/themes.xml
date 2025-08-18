@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <style name="Theme.RunTrackr" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.RunTrackr.Splash" parent="Theme.RunTrackr">
+        <item name="windowSplashScreenBackground">@color/purple_</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/running</item>
+        <item name="postSplashScreenTheme">@style/Theme.RunTrackr</item>
+    </style>
 </resources>

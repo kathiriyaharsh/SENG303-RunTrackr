@@ -4,14 +4,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.seng303.runtrackr.composables.AddRunScreen
+import com.seng303.runtrackr.composables.HomeScreen
+import com.seng303.runtrackr.composables.PreferencesScreen
+import com.seng303.runtrackr.composables.RunDetailScreen
 import com.seng303.runtrackr.ui.theme.RunTrackrTheme
+import com.seng303.runtrackr.viewmodels.HomeViewModel
+import com.seng303.runtrackr.viewmodels.RunViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,29 +22,44 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             RunTrackrTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                val navController = rememberNavController()
+                val homeViewModel: HomeViewModel = viewModel()
+                val runViewModel: RunViewModel = viewModel()
+
+                NavHost(navController = navController, startDestination = "Home") {
+                    composable("Home") {
+                        HomeScreen(
+                            viewModel = homeViewModel,
+                            onAddRunClick = {
+                                runViewModel.newRun()
+                                navController.navigate("AddRun")},
+                            onSettingsClick = {navController.navigate("Preference")},
+                            onEditRunClick = { run ->
+                                runViewModel.setRun(run)
+                                navController.navigate("RunDetails")})
+                    }
+                    composable("AddRun") {
+                        AddRunScreen(
+                            viewModel = runViewModel,
+                            onSaveClick = { navController.popBackStack() },
+                            onBackClick = { navController.popBackStack() })
+                    }
+                    composable("RunDetails") {
+                        RunDetailScreen(
+                            viewModel = runViewModel,
+                            onSaveClick = {navController.popBackStack()},
+                            onDeleteClick = {navController.popBackStack()},
+                            onBackClick = {navController.popBackStack()})
+                    }
+                    composable("Preference") {
+                        PreferencesScreen(
+                            viewModel = homeViewModel,
+                            onWeeklyGoalChange = {newGoal -> homeViewModel.updateGoal(newGoal)},
+                            onResetAllRuns = {homeViewModel.resetAllRuns()},
+                            onBackClick = {navController.popBackStack()})
+                    }
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    RunTrackrTheme {
-        Greeting("Android")
     }
 }
