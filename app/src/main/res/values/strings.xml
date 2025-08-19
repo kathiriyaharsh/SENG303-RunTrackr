@@ -1,3 +1,19 @@
 <resources>
     <string name="app_name">RunTrackr</string>
+    <string name="add_run">Add Run</string>
+    <string name="recent_runs">Recent Runs:</string>
+    <string name="run_on">Run on</string>
+    <string name="km">km</string>
+    <string name="min">min</string>
+    <string name="weekly_distance">Weekly Distance</string>
+    <string name="distance">Distance</string>
+    <string name="duration">Duration</string>
+    <string name="notes">Notes</string>
+    <string name="run_saved_successfully">Run saved successfully!</string>
+    <string name="save_run">Save Run</string>
+    <string name="preferences">Preferences</string>
+    <string name="daily_motivation">Daily Motivation</string>
+    <string name="delete_all_runs">Delete All Runs</string>
+    <string name="run_details">Run Details</string>
+    <string name="delete_run">Delete Run</string>
 </resources>

@@ -4,6 +4,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -21,7 +25,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            RunTrackrTheme {
+            var isDarkMode by rememberSaveable { mutableStateOf(false) }
+            RunTrackrTheme(darkTheme = isDarkMode) {
                 val navController = rememberNavController()
                 val homeViewModel: HomeViewModel = viewModel()
                 val runViewModel: RunViewModel = viewModel()
@@ -34,6 +39,7 @@ class MainActivity : ComponentActivity() {
                                 runViewModel.newRun()
                                 navController.navigate("AddRun")},
                             onSettingsClick = {navController.navigate("Preference")},
+                            onModeClick = {isDarkMode = !isDarkMode},
                             onEditRunClick = { run ->
                                 runViewModel.setRun(run)
                                 navController.navigate("RunDetails")})

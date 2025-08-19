@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">રનટ્રેકર</string>
+    <string name="add_run">રન ઉમેરો</string>
+    <string name="recent_runs">તાજેતરના રન:</string>
+    <string name="run_on">દોડ્યો on</string>
+    <string name="km">કિલોમીટર</string>
+    <string name="min">મિનિટ</string>
+    <string name="weekly_distance">અઠવાડિયાનું અંતર</string>
+    <string name="distance">અંતર</string>
+    <string name="duration">સમયગાળો</string>
+    <string name="notes">નોંધ</string>
+    <string name="run_saved_successfully">રન સફળતાપૂર્વક સાચવેલ છે!</string>
+    <string name="save_run">સેવ રન</string>
+    <string name="preferences">પસંદગીઓ</string>
+    <string name="daily_motivation">રોજની પ્રેરણા</string>
+    <string name="delete_all_runs">બધા રન કાઢી નાખો</string>
+    <string name="run_details">રનની વિગતો</string>
+    <string name="delete_run">રન કાઢી નાખો</string>
+</resources>

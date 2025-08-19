@@ -1,6 +1,6 @@
 package com.seng303.runtrackr.composables
 
-import android.widget.Toast
+import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
@@ -43,20 +48,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.times
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.seng303.runtrackr.R
+import com.seng303.runtrackr.ui.theme.LocalAppColors
+import com.seng303.runtrackr.util.aggregateWeeklyDistances
 import com.seng303.runtrackr.viewmodels.HomeViewModel
-import java.time.DayOfWeek
-import java.time.Instant
-import java.time.LocalDate.*
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.temporal.WeekFields
+import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,21 +66,26 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     onAddRunClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onModeClick: () -> Unit,
     onEditRunClick: (Run) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val colors = LocalAppColors.current
+    val configuration = LocalConfiguration.current
+
     val runs by viewModel.runs.collectAsStateWithLifecycle()
     val goalDistance by viewModel.weeklyGoal.collectAsStateWithLifecycle()
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     Scaffold(
-        containerColor = Color(0xFFE9E5FD),
+        containerColor = colors.scaffold,
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFFE9E5FD)
+                    containerColor = colors.scaffold
                 ),
-                title = { Text("RunTrackr") },
+                title = { Text(context.getString(R.string.app_name)) },
                 navigationIcon = {Icon(
                     painter = painterResource(R.drawable.running),
                     contentDescription = "App Icon",
@@ -91,72 +98,102 @@ fun HomeScreen(
                     IconButton(onClick = onSettingsClick) {
                         Icon(Icons.Default.Settings, contentDescription = "Settings")
                     }
-                    IconButton(onClick = {
-                        Toast.makeText(context, "Feature coming soon!", Toast.LENGTH_SHORT).show()
-                    } ) {
-                        Icon(Icons.Default.DarkMode, contentDescription = "Toggle Theme")
+                    IconButton(onClick = onModeClick) {
+                        Icon(Icons.Default.DarkMode, contentDescription = "Dark/Light Mode")
                     }
                 }
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddRunClick,
-                containerColor = Color(0xFF977FB4),
+                containerColor = colors.topBar,
                 elevation = FloatingActionButtonDefaults.elevation()
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Run")
             }
         }
-
     ) { padding ->
         val sortedRuns = runs.sortedByDescending { it.dateTime }
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(top = 16.dp)
-        ) {
-
-            // Summary card
-            val weekFields = WeekFields.of(DayOfWeek.MONDAY, 1)
-            val today = now()
-            val startOfWeek = today.with(weekFields.dayOfWeek(), 1).atStartOfDay()
-            val endOfWeek = startOfWeek.plusDays(6).with(LocalTime.MAX)
-
-            val zone = ZoneId.systemDefault()
-            val startInstant = startOfWeek.atZone(zone).toInstant()
-            val endInstant = endOfWeek.atZone(zone).toInstant()
-
-            val weeklyDistance = runs
-                .filter {
-                    val runInstant = Instant.ofEpochMilli(it.dateTime)
-                    runInstant in startInstant..endInstant
-                }.sumOf { it.distanceKm }
-
-
-            WeeklySummaryCard(totalDistance = weeklyDistance, goalDistance = goalDistance)
-            Spacer(modifier = Modifier.height(12.dp))
-
-
-            // Graph
-            val weeklyDistances = aggregateWeeklyDistances(sortedRuns, 12)
-            WeeklyDistanceGraph(distances = weeklyDistances)
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Recent Runs Title
-            Text("Recent Runs:", style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier
-                    .padding(horizontal = 14.dp)
-                    .padding(vertical = 5.dp))
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // List of runs
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+        if (isLandscape) {
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(top = 4.dp)
+                    .verticalScroll(rememberScrollState())
             ) {
-                items(sortedRuns) { run ->
-                    RunCard(run, onEditRunClick)
+                // Graph
+                WeeklyDistanceGraph(sortedRunList = sortedRuns)
+                Spacer(modifier = Modifier.height(26.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .width(235.dp)
+                    ) {
+                        // Summary card
+                        WeeklySummaryCard(runs = runs, goalDistance = goalDistance)
+                    }
+
+                    Column (
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        // Recent Runs
+                        Text(
+                            context.getString(R.string.recent_runs), style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.padding(start = 16.dp)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        // List of runs
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(sortedRuns.size * 120.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            items(sortedRuns) { run ->
+                                RunCard(run, onEditRunClick)
+                            }
+                        }
+                    }
+
+                }
+            }
+        } else {
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(top = 16.dp)
+            ) {
+                // Summary card
+                WeeklySummaryCard(runs = runs, goalDistance = goalDistance)
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Graph
+                WeeklyDistanceGraph(sortedRunList = sortedRuns)
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Recent Runs
+                Text(context.getString(R.string.recent_runs), style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier
+                        .padding(horizontal = 14.dp)
+                        .padding(vertical = 5.dp),
+                    color = colors.text)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // List of runs
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(sortedRuns) { run ->
+                        RunCard(run, onEditRunClick)
+                    }
                 }
             }
         }
@@ -165,12 +202,15 @@ fun HomeScreen(
 
 @Composable
 fun RunCard(run: Run, onEditRunClick: (Run) -> Unit) {
+
+    val context = LocalContext.current
+    val colors = LocalAppColors.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 14.dp),
         elevation = CardDefaults.cardElevation(4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFDF6))
+        colors = CardDefaults.cardColors(containerColor = colors.cardContainer)
     ) {
         Row(
             modifier = Modifier
@@ -181,12 +221,14 @@ fun RunCard(run: Run, onEditRunClick: (Run) -> Unit) {
         ) {
             Column(modifier = Modifier.padding(10.dp)) {
                 Text(
-                    text = "Run on ${convertTimestampToReadableTime(run.dateTime)}",
-                    style = MaterialTheme.typography.titleMedium
+                    text = "${context.getString(R.string.run_on)} ${convertTimestampToReadableTime(run.dateTime)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.text
                 )
                 Text(
-                    text = "${run.distanceKm} km • ${run.durationMinutes} min",
-                    style = MaterialTheme.typography.bodyMedium
+                    text = "${run.distanceKm} ${context.getString(R.string.km)} • ${run.durationMinutes} ${context.getString(R.string.min)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.text
                 )
             }
             Row(
@@ -197,7 +239,7 @@ fun RunCard(run: Run, onEditRunClick: (Run) -> Unit) {
                     Icon(
                         imageVector = Icons.Outlined.Edit,
                         contentDescription = "Edit",
-                        tint = Color(0xFF895BBE)
+                        tint = colors.editButton
                     )
                 }
             }
@@ -206,13 +248,39 @@ fun RunCard(run: Run, onEditRunClick: (Run) -> Unit) {
 }
 
 @Composable
-fun WeeklySummaryCard(totalDistance: Int, goalDistance: Int) {
+fun WeeklySummaryCard(runs: List<Run>, goalDistance: Int) {
+
+    val context = LocalContext.current
+    val colors = LocalAppColors.current
+
+    val calendar = Calendar.getInstance().apply {
+        firstDayOfWeek = Calendar.MONDAY
+        timeInMillis = System.currentTimeMillis()
+        set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+    val startOfWeekMillis = calendar.timeInMillis
+
+    calendar.add(Calendar.DAY_OF_MONTH, 6)
+    calendar.set(Calendar.HOUR_OF_DAY, 23)
+    calendar.set(Calendar.MINUTE, 59)
+    calendar.set(Calendar.SECOND, 59)
+    calendar.set(Calendar.MILLISECOND, 999)
+
+    val endOfWeekMillis = calendar.timeInMillis
+    val totalDistance = runs
+        .filter { it.dateTime in startOfWeekMillis..endOfWeekMillis }
+        .sumOf { it.distanceKm }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 14.dp),
         elevation = CardDefaults.cardElevation(6.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFDF6))
+        colors = CardDefaults.cardColors(containerColor = colors.cardContainer)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -226,29 +294,37 @@ fun WeeklySummaryCard(totalDistance: Int, goalDistance: Int) {
                         style = Stroke(width = 8f)
                     )
                     drawArc(
-                        color = Color(0xFF7F55B1),
+                        color = colors.progressCircle,
                         startAngle = -90f,
                         sweepAngle = 360 * progress,
                         useCenter = false,
                         style = Stroke(width = 8f, cap = StrokeCap.Round)
                     )
                 }
-                Text(text = "${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleMedium)
+                Text(text = "${(progress * 100).toInt()}%",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.text)
             }
 
             Spacer(modifier = Modifier.width(16.dp))
-
             Column {
-                Text("Weekly Distance", style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp))
+                Text(context.getString(R.string.weekly_distance),
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp),
+                    color = colors.text)
                 Spacer(modifier = Modifier.height(10.dp))
-                Text("$totalDistance / $goalDistance km", style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp))
+                Text("$totalDistance / $goalDistance ${context.getString(R.string.km)}",
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
+                    color = colors.text)
             }
         }
     }
 }
 
 @Composable
-fun WeeklyDistanceGraph(distances: List<Double>) {
+fun WeeklyDistanceGraph(sortedRunList: List<Run>) {
+
+    val colors = LocalAppColors.current
+    val distances = aggregateWeeklyDistances(sortedRunList, 12)
     if (distances.isEmpty()) return
 
     Card(
@@ -256,7 +332,7 @@ fun WeeklyDistanceGraph(distances: List<Double>) {
             .fillMaxWidth()
             .height(200.dp)
             .padding(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFDF6)),
+        colors = CardDefaults.cardColors(containerColor = colors.cardContainer),
         elevation = CardDefaults.cardElevation(6.dp)
     )
     { Canvas(
@@ -277,8 +353,6 @@ fun WeeklyDistanceGraph(distances: List<Double>) {
                 y = canvasHeight - padding - ((distance / maxDistance) * graphHeight).toFloat()
             )
         }
-
-
         // Draw shaded area
         val path = androidx.compose.ui.graphics.Path().apply {
             moveTo(points.first().x, canvasHeight)
@@ -289,75 +363,28 @@ fun WeeklyDistanceGraph(distances: List<Double>) {
         drawPath(
             path = path,
             brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                colors = listOf(Color(0xFF5C14AF).copy(alpha = 0.4f), Color.Transparent)
+                colors = listOf(colors.graphShadow.copy(alpha = 0.4f), Color.Transparent)
             )
         )
-
         // Draw lines
         for (i in 0 until points.size - 1) {
             val (x1, y1) = points[i]
             val (x2, y2) = points[i + 1]
             drawLine(
-                color = Color(0xC49B7EBD),
+                color = colors.graphLine,
                 start = Offset(x1, y1),
                 end = Offset(x2, y2),
                 strokeWidth = 6f
             )
         }
-
         // Draw hollow dots
         points.forEach { (x, y) ->
             drawCircle(
-                color = Color(0xFF9B7EBD),
+                color = colors.graphLine,
                 radius = 11f,
                 center = Offset(x, y)
             )
         }
-
     }
     }
-}
-
-
-fun aggregateWeeklyDistances(runs: List<Run>, weeks: Int = 12): List<Double> {
-    val now = System.currentTimeMillis()
-    val millisPerWeek = 7 * 24 * 60 * 60 * 1000L
-    val weeklyTotals = MutableList(weeks) { 0.0 }
-
-    runs.forEach { run ->
-        val weeksAgo = ((now - run.dateTime) / millisPerWeek).toInt()
-        if (weeksAgo in 0 until weeks) {
-            weeklyTotals[weeks - 1 - weeksAgo] += run.distanceKm
-        }
-    }
-    return weeklyTotals
-}
-
-
-@Preview(showBackground = true)
-@Composable
-fun HomeScreenPreview() {
-    val sampleRuns = listOf(
-        Run(1, 5, 30, System.currentTimeMillis() - 12 * 7 * 24 * 60 * 60 * 1000L,""), // Week 1
-        Run(2, 6, 35, System.currentTimeMillis() - 11 * 7 * 24 * 60 * 60 * 1000L,""), // Week 2
-        Run(3, 6, 28, System.currentTimeMillis() - 10 * 7 * 24 * 60 * 60 * 1000L,""), // Week 3 dip
-        Run(4, 7, 40, System.currentTimeMillis() - 9 * 7 * 24 * 60 * 60 * 1000L,""),  // Week 4
-        Run(5, 8, 45, System.currentTimeMillis() - 8 * 7 * 24 * 60 * 60 * 1000L,""),  // Week 5
-        Run(6, 6, 38, System.currentTimeMillis() - 7 * 7 * 24 * 60 * 60 * 1000L,""),  // Week 6 dip
-        Run(7, 9, 50, System.currentTimeMillis() - 6 * 7 * 24 * 60 * 60 * 1000L,""),  // Week 7
-        Run(8, 10, 55, System.currentTimeMillis() - 5 * 7 * 24 * 60 * 60 * 1000L,""), // Week 8
-        Run(9, 8, 48, System.currentTimeMillis() - 4 * 7 * 24 * 60 * 60 * 1000L,""),  // Week 9 dip
-        Run(10, 11, 60, System.currentTimeMillis() - 3 * 7 * 24 * 60 * 60 * 1000L,""), // Week 10
-        Run(11, 12, 65, System.currentTimeMillis() - 2 * 7 * 24 * 60 * 60 * 1000L,""), // Week 11
-        Run(12, 12, 55, System.currentTimeMillis() - 1 * 7 * 24 * 60 * 60 * 1000L,"")  // Week 12 dip
-    )
-
-    val homeViewModel: HomeViewModel = viewModel()
-
-    HomeScreen(
-        homeViewModel,
-        onAddRunClick = {},
-        onSettingsClick = {},
-        onEditRunClick = {}
-        )
 }

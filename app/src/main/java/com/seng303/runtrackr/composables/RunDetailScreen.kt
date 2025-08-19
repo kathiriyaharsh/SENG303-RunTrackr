@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
@@ -38,6 +40,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.seng303.runtrackr.R
+import com.seng303.runtrackr.ui.theme.LocalAppColors
 import com.seng303.runtrackr.viewmodels.RunViewModel
 
 
@@ -51,6 +55,7 @@ fun RunDetailScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val colors = LocalAppColors.current
     val run by viewModel.currentRun.collectAsStateWithLifecycle()
 
     var distance by remember { mutableStateOf(run.distanceKm.toString()) }
@@ -59,12 +64,12 @@ fun RunDetailScreen(
     var date by remember { mutableStateOf(run.dateTime) }
 
     Scaffold(
-        containerColor = Color(0xFFE9E5FD),
+        containerColor = colors.scaffold,
         topBar = {
             TopAppBar(
-                title = { Text("Run Details") },
+                title = { Text(context.getString(R.string.run_details)) },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF977FB4)
+                    containerColor = colors.floatingAddRun
                 ),
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
@@ -90,7 +95,8 @@ fun RunDetailScreen(
             modifier = modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Spacer(modifier = Modifier.height(2.dp))
@@ -107,7 +113,7 @@ fun RunDetailScreen(
                     distance = it
                     it.toIntOrNull()?.let { d -> viewModel.updateDistance(d) }
                 },
-                label = { Text("Distance (km)",style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
+                label = { Text("${context.getString(R.string.distance)} (${context.getString(R.string.km)})",style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -118,7 +124,7 @@ fun RunDetailScreen(
                     duration = it
                     it.toIntOrNull()?.let { d -> viewModel.updateDuration(d)}
                 },
-                label = { Text("Duration (mins)",style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
+                label = { Text("${context.getString(R.string.duration)} (${context.getString(R.string.min)}s)",style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -129,7 +135,7 @@ fun RunDetailScreen(
                     notes = newVal
                     viewModel.updateNotes(newVal)
                 },
-                label = { Text("Notes",style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
+                label = { Text(context.getString(R.string.notes),style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(120.dp),
@@ -137,10 +143,11 @@ fun RunDetailScreen(
             )
 
             Spacer(modifier = Modifier.height(14.dp))
-            Row(modifier = modifier
-                .fillMaxSize(),
-                horizontalArrangement = Arrangement.SpaceAround,
-                ) {
+            Row(
+                modifier = modifier
+                    .fillMaxSize(),
+                horizontalArrangement = Arrangement.SpaceAround
+            ) {
                 Button(
                     onClick = {
                         viewModel.saveRun { onSaveClick() }
@@ -150,13 +157,15 @@ fun RunDetailScreen(
                         defaultElevation = 5.dp
                     ),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF977FB4),
-                        contentColor = Color(0xFF221823)
+                        containerColor = colors.floatingAddRun,
+                        contentColor = colors.contentOfButton
                     )
                 ) {
-                    Icon(Icons.Default.Save, contentDescription = "Save Run")
-                    Text("Save Run",
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp))
+                    Icon(Icons.Default.Save, contentDescription = "Save Run",
+                        tint = colors.text)
+                    Text(context.getString(R.string.save_run),
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp),
+                        color = colors.text)
                 }
 
                 Button(
@@ -171,31 +180,13 @@ fun RunDetailScreen(
                         containerColor = Color.Red,
                         contentColor = Color(0xFF221823)),
                 ) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete Run")
-                    Text("Delete Run",
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp))
+                    Icon(Icons.Default.Delete, contentDescription = "Delete Run",
+                        tint = colors.text)
+                    Text(context.getString(R.string.delete_run),
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp),
+                        color = colors.text)
                 }
             }
         }
     }
 }
-
-//@Preview(showBackground = true)
-//@Composable
-//fun RunDetailScreenPreview() {
-//    var distance by remember { mutableStateOf("5.0") }
-//    var duration by remember { mutableStateOf("30") }
-//    var notes by remember { mutableStateOf("Morning run") }
-//    var date by remember { mutableStateOf("15/8/2025") }
-//
-//    RunDetailScreen(
-//        run = Run(id = 1, distanceKm = 5, durationMinutes = 30, dateTime = System.currentTimeMillis()a,""),
-//        onDistanceChange = { distance = it },
-//        onDurationChange = { duration = it },
-//        onNotesChange = { notes = it },
-//        onDateChange = { date = it },
-//        onSaveClick = {},
-//        onDeleteClick = {},
-//        onBackClick = {}
-//    )
-//}

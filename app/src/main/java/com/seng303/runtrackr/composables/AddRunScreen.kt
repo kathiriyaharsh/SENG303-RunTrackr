@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Save
@@ -32,13 +34,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.seng303.runtrackr.R
+import com.seng303.runtrackr.ui.theme.LocalAppColors
 import com.seng303.runtrackr.viewmodels.RunViewModel
 import java.util.Calendar
 
@@ -53,6 +54,7 @@ fun AddRunScreen(
 ) {
     val run by viewModel.currentRun.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val colors = LocalAppColors.current
 
     var distance by remember { mutableStateOf(run.distanceKm.toString()) }
     var duration by remember { mutableStateOf(run.durationMinutes.toString()) }
@@ -60,12 +62,12 @@ fun AddRunScreen(
     var date by remember { mutableStateOf(run.dateTime) }
 
     Scaffold(
-        containerColor = Color(0xFFE9E5FD),
+        containerColor = colors.scaffold,
         topBar = {
             TopAppBar(
-                title = { Text("Add Run") },
+                title = { Text(context.getString(R.string.add_run)) },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF977FB4)
+                    containerColor = colors.floatingAddRun
                 ),
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
@@ -79,7 +81,8 @@ fun AddRunScreen(
             modifier = modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
@@ -98,7 +101,8 @@ fun AddRunScreen(
                 onValueChange = {
                     distance = it
                     it.toIntOrNull()?.let { d -> viewModel.updateDistance(d) }},
-                label = { Text("Distance (km)",style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
+                label = { Text("${context.getString(R.string.distance)} (${context.getString(R.string.km)})",
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -109,7 +113,8 @@ fun AddRunScreen(
                     duration = it
                     it.toIntOrNull()?.let { d -> viewModel.updateDuration(d)}
                 },
-                label = { Text("Duration (mins)",style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
+                label = { Text("${context.getString(R.string.duration)} (${context.getString(R.string.min)}s)",
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -119,7 +124,7 @@ fun AddRunScreen(
                 onValueChange = { newVal ->
                     notes = newVal
                     viewModel.updateNotes(newVal) },
-                label = { Text("Notes",style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
+                label = { Text(context.getString(R.string.notes),style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(120.dp),
@@ -130,7 +135,7 @@ fun AddRunScreen(
             Button(
                 onClick = {
                     viewModel.saveRun { onSaveClick() }
-                    Toast.makeText(context, "Run saved successfully!", Toast.LENGTH_SHORT).show()},
+                    Toast.makeText(context, context.getString(R.string.run_saved_successfully), Toast.LENGTH_SHORT).show()},
                 modifier = Modifier
                     .fillMaxWidth()
                     .wrapContentWidth()
@@ -139,15 +144,16 @@ fun AddRunScreen(
                     defaultElevation = 5.dp
                 ),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF977FB4),
-                    contentColor = Color(0xFF221823)
+                    containerColor = colors.floatingAddRun,
+                    contentColor = colors.contentOfButton
                 )
             ) {
                 Icon(Icons.Default.Save, contentDescription = "Save Run")
                 Spacer(Modifier.width(8.dp))
-                Text("Save Run",
+                Text(context.getString(R.string.save_run),
                     modifier = Modifier.padding(4.dp),
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp))
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
+                    color = colors.text)
             }
         }
     }
@@ -168,16 +174,15 @@ fun DatePickerField(
         onValueChange = {},
         label = { Text("Click to select Date & Time") },
         modifier = modifier.clickable {
-            // First, show DatePicker
+            // DatePicker
             android.app.DatePickerDialog(
                 context,
                 { _, year, month, dayOfMonth ->
-                    // Set selected date in calendar
                     calendar.set(Calendar.YEAR, year)
                     calendar.set(Calendar.MONTH, month)
                     calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth)
 
-                    // Now show TimePicker
+                    // TimePicker
                     android.app.TimePickerDialog(
                         context,
                         { _, hourOfDay, minute ->
@@ -198,19 +203,3 @@ fun DatePickerField(
         },enabled = false,
     )
 }
-
-//@Preview(showBackground = true)
-//@Composable
-//fun AddRunScreenPreview() {
-//    var distance by remember { mutableStateOf("5") }
-//    var duration by remember { mutableStateOf("30") }
-//    var notes by remember { mutableStateOf("Morning run") }
-//    var date by remember { mutableStateOf("15 Aug 2025") }
-//
-//    val runViewModel: RunViewModel = viewModel()
-//    AddRunScreen(
-//        runViewModel,
-//        onBackClick = {},
-//        onSaveClick = {}
-//        )
-//}

@@ -1,58 +1,90 @@
 package com.seng303.runtrackr.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+
+data class AppColors(
+    val scaffold: Color,
+    val floatingAddRun: Color,
+    val cardContainer: Color,
+    val editButton: Color,
+    val progressCircle: Color,
+    val graphShadow: Color,
+    val graphLine: Color,
+    val topBar: Color,
+    val slideActive: Color,
+    val slideInactive: Color,
+    val contentOfButton: Color,
+    val text: Color
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
-)
+val LocalAppColors = staticCompositionLocalOf {
+    AppColors(
+        scaffold = LightMode.Scaffold,
+        floatingAddRun = LightMode.FloatingAddRun,
+        cardContainer = LightMode.CardContainer,
+        editButton = LightMode.EditButton,
+        progressCircle = LightMode.ProgressCircle,
+        graphShadow = LightMode.GraphShadow,
+        graphLine = LightMode.GraphLine,
+        topBar = LightMode.TopBar,
+        slideActive = LightMode.SlideActive,
+        slideInactive = LightMode.SlideInactive,
+        contentOfButton = LightMode.ContentOfButton,
+        text = LightMode.Text
+    )
+}
 
 @Composable
 fun RunTrackrTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val colorScheme = if(darkTheme) {
+        AppColors(
+            scaffold = DarkMode.Scaffold,
+            floatingAddRun = DarkMode.FloatingAddRun,
+            cardContainer = DarkMode.CardContainer,
+            editButton = DarkMode.EditButton,
+            progressCircle = DarkMode.ProgressCircle,
+            graphShadow = DarkMode.GraphShadow,
+            graphLine = DarkMode.GraphLine,
+            topBar = DarkMode.TopBar,
+            slideActive = DarkMode.SlideActive,
+            slideInactive = DarkMode.SlideInactive,
+            contentOfButton = DarkMode.ContentOfButton,
+            text = DarkMode.Text
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        )
+    } else {
+        AppColors(
+            scaffold = LightMode.Scaffold,
+            floatingAddRun = LightMode.FloatingAddRun,
+            cardContainer = LightMode.CardContainer,
+            editButton = LightMode.EditButton,
+            progressCircle = LightMode.ProgressCircle,
+            graphShadow = LightMode.GraphShadow,
+            graphLine = LightMode.GraphLine,
+            topBar = LightMode.TopBar,
+            slideActive = LightMode.SlideActive,
+            slideInactive = LightMode.SlideInactive,
+            contentOfButton = LightMode.ContentOfButton,
+            text = LightMode.Text
+        )
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(LocalAppColors provides colorScheme) {
+        MaterialTheme(
+            colorScheme = if(darkTheme) darkColorScheme() else lightColorScheme(),
+            typography = Typography,
+            content = content
+        )
+    }
 }

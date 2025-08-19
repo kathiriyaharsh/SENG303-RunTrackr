@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -39,6 +41,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.seng303.runtrackr.R
+import com.seng303.runtrackr.ui.theme.LocalAppColors
 import com.seng303.runtrackr.viewmodels.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,14 +55,15 @@ fun PreferencesScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val colors = LocalAppColors.current
     val weeklyGoal by viewModel.weeklyGoal.collectAsStateWithLifecycle()
 
     Scaffold(
-        containerColor = Color(0xFFE9E5FD),
+        containerColor = colors.scaffold,
         topBar = {
             TopAppBar(
-                title = { Text("Preferences") },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF977FB4)),
+                title = { Text(context.getString(R.string.preferences)) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.floatingAddRun),
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
@@ -71,12 +76,15 @@ fun PreferencesScreen(
             modifier = modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Spacer(modifier = Modifier.height(2.dp))
             // Weekly distance goal
-            Text("Weekly Distance Goal (km)", style = MaterialTheme.typography.titleMedium)
+            Text("${context.getString(R.string.weekly_distance)} Goal (km)",
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.text)
 
             Spacer(modifier = Modifier.height(2.dp))
             var sliderValue by remember { mutableStateOf(weeklyGoal.toFloat()) }
@@ -87,8 +95,8 @@ fun PreferencesScreen(
                     onWeeklyGoalChange(it.toInt()) },
                 valueRange = 5f..160f,
                 colors = SliderDefaults.colors(
-                    activeTrackColor = Color(0xFF7F55B1),
-                    inactiveTrackColor = Color(0xFFD0C7E5)
+                    activeTrackColor = colors.slideActive,
+                    inactiveTrackColor = colors.slideInactive
                 ),
                 modifier = Modifier.padding(2.dp)
             )
@@ -103,7 +111,6 @@ fun PreferencesScreen(
                     }
                 },
                 modifier = Modifier.width(65.dp).align(Alignment.CenterHorizontally),
-
             )
             // Daily Motivation toggle
             Spacer(modifier = Modifier.height(2.dp))
@@ -112,7 +119,9 @@ fun PreferencesScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Daily Motivation", style = MaterialTheme.typography.titleMedium)
+                Text(context.getString(R.string.daily_motivation),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.text)
                 Switch(
                     checked = true,
                     onCheckedChange = {
@@ -120,7 +129,6 @@ fun PreferencesScreen(
                     }
                 )
             }
-
             // Reset all runs
             Spacer(modifier = Modifier.height(2.dp))
             Button(
@@ -136,26 +144,13 @@ fun PreferencesScreen(
                     defaultElevation = 5.dp
                 )
             ) {
-                Text("Delete All Runs", style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp))
+                Text(context.getString(R.string.delete_all_runs), style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp))
             }
 
             Spacer(modifier = Modifier.weight(1f))
-
             // App version
             Text("RunTrackr: V1.0.1 ", style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.align(Alignment.CenterHorizontally))
         }
     }
 }
-
-//@Preview(showBackground = true)
-//@Composable
-//fun PreferencesScreenPreview() {
-//    var goal = 100
-//    PreferencesScreen(
-//    weeklyGoal = goal,
-//    onWeeklyGoalChange = {goal},
-//    onResetAllRuns = {},
-//    onBackClick = {}
-//    )
-//}
