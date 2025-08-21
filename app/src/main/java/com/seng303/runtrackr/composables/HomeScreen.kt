@@ -104,6 +104,7 @@ fun HomeScreen(
                 }
             )
         },
+        // Add run Button
         floatingActionButton = {
             FloatingActionButton(onClick = onAddRunClick,
                 containerColor = colors.topBar,
@@ -112,13 +113,13 @@ fun HomeScreen(
                 Icon(Icons.Default.Add, contentDescription = "Add Run")
             }
         }
-    ) { padding ->
+    ) { innerPadding ->
         val sortedRuns = runs.sortedByDescending { it.dateTime }
         if (isLandscape) {
             Column(
                 modifier = modifier
                     .fillMaxSize()
-                    .padding(padding)
+                    .padding(innerPadding)
                     .padding(top = 4.dp)
                     .verticalScroll(rememberScrollState())
             ) {
@@ -167,7 +168,7 @@ fun HomeScreen(
             Column(
                 modifier = modifier
                     .fillMaxSize()
-                    .padding(padding)
+                    .padding(innerPadding)
                     .padding(top = 16.dp)
             ) {
                 // Summary card
@@ -253,6 +254,7 @@ fun WeeklySummaryCard(runs: List<Run>, goalDistance: Int) {
     val context = LocalContext.current
     val colors = LocalAppColors.current
 
+    // Getting calender and setting it to first week of the day, Monday
     val calendar = Calendar.getInstance().apply {
         firstDayOfWeek = Calendar.MONDAY
         timeInMillis = System.currentTimeMillis()
@@ -264,6 +266,7 @@ fun WeeklySummaryCard(runs: List<Run>, goalDistance: Int) {
     }
     val startOfWeekMillis = calendar.timeInMillis
 
+    // Now setting it to last week of the day, Sunday
     calendar.add(Calendar.DAY_OF_MONTH, 6)
     calendar.set(Calendar.HOUR_OF_DAY, 23)
     calendar.set(Calendar.MINUTE, 59)
@@ -271,6 +274,8 @@ fun WeeklySummaryCard(runs: List<Run>, goalDistance: Int) {
     calendar.set(Calendar.MILLISECOND, 999)
 
     val endOfWeekMillis = calendar.timeInMillis
+
+    // Total distance from monday to sunday
     val totalDistance = runs
         .filter { it.dateTime in startOfWeekMillis..endOfWeekMillis }
         .sumOf { it.distanceKm }
@@ -341,6 +346,7 @@ fun WeeklyDistanceGraph(sortedRunList: List<Run>) {
             .height(200.dp)
             .padding(horizontal = 16.dp)
     ) {
+        // Graph made with help of AI with modification
         val canvasHeight = size.height
         val maxDistance = distances.maxOrNull()?.coerceAtLeast(1.0) ?: 1.0
         val widthPerPoint = size.width / (distances.size - 1)

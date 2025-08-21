@@ -71,21 +71,21 @@ fun PreferencesScreen(
                 }
             )
         }
-    ) { padding ->
+    ) { innerPadding ->
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .padding(padding)
+                .padding(innerPadding)
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Spacer(modifier = Modifier.height(2.dp))
-            // Weekly distance goal
             Text("${context.getString(R.string.weekly_distance)} Goal (km)",
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.text)
 
+            // Weekly distance goal Slider
             Spacer(modifier = Modifier.height(2.dp))
             var sliderValue by remember { mutableStateOf(weeklyGoal.toFloat()) }
             Slider(
@@ -112,7 +112,7 @@ fun PreferencesScreen(
                 },
                 modifier = Modifier.width(65.dp).align(Alignment.CenterHorizontally),
             )
-            // Daily Motivation toggle
+            // Daily Motivation toggle (Not implemented yet - Upcoming Feature)
             Spacer(modifier = Modifier.height(2.dp))
             Row(
                 horizontalArrangement = Arrangement.SpaceEvenly,

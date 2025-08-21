@@ -21,7 +21,4 @@ interface RunDAO {
 
     @Query("DELETE FROM runs")
     suspend fun clearAllRuns()
-
-    @Query("SELECT * FROM runs WHERE id = :id LIMIT 1")
-    suspend fun getRunById(id: Int): Run?
 }

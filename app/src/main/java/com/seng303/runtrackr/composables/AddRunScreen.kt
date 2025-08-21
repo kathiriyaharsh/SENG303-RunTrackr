@@ -76,16 +76,16 @@ fun AddRunScreen(
                 }
             )
         }
-    ) { padding ->
+    ) { innerPadding ->
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .padding(padding)
+                .padding(innerPadding)
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-
+            // Date and Time field
             Spacer(modifier = Modifier.height(2.dp))
             DatePickerField(
                 dateTime = date,
@@ -94,7 +94,7 @@ fun AddRunScreen(
                     viewModel.updateDateTime(newDate)},
                 modifier = Modifier.fillMaxWidth()
             )
-
+            // Distance field
             Spacer(modifier = Modifier.height(2.dp))
             OutlinedTextField(
                 value = distance,
@@ -105,7 +105,7 @@ fun AddRunScreen(
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
                 modifier = Modifier.fillMaxWidth()
             )
-
+            // Duration field
             Spacer(modifier = Modifier.height(2.dp))
             OutlinedTextField(
                 value = duration,
@@ -117,7 +117,7 @@ fun AddRunScreen(
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
                 modifier = Modifier.fillMaxWidth()
             )
-
+            // Notes field
             Spacer(modifier = Modifier.height(2.dp))
             OutlinedTextField(
                 value = notes,
@@ -130,7 +130,7 @@ fun AddRunScreen(
                     .height(120.dp),
                 maxLines = 4
             )
-
+            // Save Button
             Spacer(modifier = Modifier.height(14.dp))
             Button(
                 onClick = {

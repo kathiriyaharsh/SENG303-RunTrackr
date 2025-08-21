@@ -2,7 +2,7 @@ package com.seng303.runtrackr.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-//Custom
+//Custom Colors
 object LightMode {
     val Scaffold = Color(0xFFE9E5FD)
     val FloatingAddRun = Color(0xFF977FB4)

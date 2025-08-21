@@ -90,22 +90,23 @@ fun RunDetailScreen(
                 }
             )
         },
-    ) { padding ->
+    ) { innerPadding ->
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .padding(padding)
+                .padding(innerPadding)
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Date and time field
             Spacer(modifier = Modifier.height(2.dp))
             DatePickerField(
                 dateTime = date,
                 onDateTimeSelected = { viewModel.updateDateTime(it) },
                 modifier = Modifier.fillMaxWidth()
             )
-
+            // Distance field
             Spacer(modifier = Modifier.height(2.dp))
             OutlinedTextField(
                 value = distance,
@@ -116,7 +117,7 @@ fun RunDetailScreen(
                 label = { Text("${context.getString(R.string.distance)} (${context.getString(R.string.km)})",style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
                 modifier = Modifier.fillMaxWidth()
             )
-
+            // Duration field
             Spacer(modifier = Modifier.height(2.dp))
             OutlinedTextField(
                 value = duration,
@@ -127,7 +128,7 @@ fun RunDetailScreen(
                 label = { Text("${context.getString(R.string.duration)} (${context.getString(R.string.min)}s)",style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)) },
                 modifier = Modifier.fillMaxWidth()
             )
-
+            // Notes field
             Spacer(modifier = Modifier.height(2.dp))
             OutlinedTextField(
                 value = notes,
@@ -148,6 +149,7 @@ fun RunDetailScreen(
                     .fillMaxSize(),
                 horizontalArrangement = Arrangement.SpaceAround
             ) {
+                // Save Button
                 Button(
                     onClick = {
                         viewModel.saveRun { onSaveClick() }
@@ -167,7 +169,7 @@ fun RunDetailScreen(
                         style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp),
                         color = colors.text)
                 }
-
+                // Delete Button
                 Button(
                     onClick = {
                         viewModel.deleteRun { onDeleteClick() }
